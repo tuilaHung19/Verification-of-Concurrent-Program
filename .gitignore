@@ -1,0 +1,16 @@
+# SPIN Verifier generated files
+pan.*
+*.trail
+_spin_nvr.tmp
+
+# Executables & Binaries
+*.exe
+*.o
+*.obj
+
+# OS & Editor temp files
+.DS_Store
+Thumbs.db
+*.swp
+*.tmp
+.vscode/
