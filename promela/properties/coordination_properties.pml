@@ -33,9 +33,9 @@ ltl p06_starvation_free_r0 {
 }
 
 ltl p06_starvation_free_r1 {
-    {} ( (pending_next[1] != NO_CELL) -> <> (robot_pos[1] == pending_next[1]) )
+    [] ( (pending_next[1] != NO_CELL) -> <> (robot_pos[1] == pending_next[1]) )
 }
 
 ltl p06_starvation_free_r2 {
-    {} ( (pending_next[2] != NO_CELL) -> <> (robot_pos[2] == pending_next[2]) )
+    [] ( (pending_next[2] != NO_CELL) -> <> (robot_pos[2] == pending_next[2]) )
 }

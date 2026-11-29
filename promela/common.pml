@@ -5,13 +5,13 @@
 
 #define NUM_ROBOTS      3
 #define NUM_TASKS       2
-#define NUM_CELSS       12
+#define NUM_CELLS       12
 #define MAX_PATH_LEN    8
 #define STALL_THRESHOLD 3
 
-#define NO_ROBOT        256
-#define NO_TASK         256
-#define NO_CELL         256
+#define NO_ROBOT        255
+#define NO_TASK         255
+#define NO_CELL         255
 
 /* Single unified mtype for maximum compaibility across SPIN version */
 mtype = {
@@ -22,7 +22,7 @@ mtype = {
     // Cell Types
     WALKABLE, OBSTACLE, SHELF, START, STATION, NARROW_AISLE,
     // Narrow Aisle Direction
-    DIR_NONE, DIR_FOWARD, DIR_BACKWARD,
+    DIR_NONE, DIR_FORWARD, DIR_BACKWARD,
     // Turn Synchronization Phases
     PHASE_REPORT, PHASE_NEGOTIATE, PHASE_FALLBACK, PHASE_COMMIT,
     // Claim Replies
@@ -30,16 +30,16 @@ mtype = {
 };
 
 /* --- Environment State (Owner: Vinh) --- */
-mtype cell_type[NUM_CELSS];
-byte cell_owner[NUM_CELSS];
-bool adj[NUM_CELSS * NUM_CELSS];
-#define ADJ(u, v) adj[(u) * NUM_CELSS + (v)]
+mtype cell_type[NUM_CELLS];
+byte cell_owner[NUM_CELLS];
+bool adj[NUM_CELLS * NUM_CELLS];
+#define ADJ(u, v) adj[(u) * NUM_CELLS + (v)]
 
 mtype aisle_direction = DIR_NONE;
 byte aisle_count = 0;
 
 /* --- Robot States & Turn Snapshot (Owner: An) --- */
-mtype robot_stage[NUM_ROBOTS];
+mtype robot_state[NUM_ROBOTS];
 byte robot_pos[NUM_ROBOTS];
 byte robot_next[NUM_ROBOTS];
 byte pending_next[NUM_ROBOTS];
@@ -63,4 +63,4 @@ mtype turn_phase = PHASE_REPORT;
 /* --- Communication Channels (Interface Owner: Dung) --- */
 chan claim_req = [NUM_ROBOTS] of {byte, byte};          // robot_id, task_id
 chan claim_res[NUM_ROBOTS] = [1] of {mtype, byte};      // CLAIM_ACCEPTED/REJECTED, task_id
-chan delivery_done = [NUM_ROBOTS] of {mbyte, byte};     // robot_id. task_id
+chan delivery_done = [NUM_ROBOTS] of {byte, byte};     // robot_id. task_id
