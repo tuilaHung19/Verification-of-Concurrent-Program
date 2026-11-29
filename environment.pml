@@ -1,21 +1,22 @@
-/* environment.pml
- * Small warehouse map + cell occupancy + narrow-aisle bookkeeping.
+/* environment.pml  -- Owner: Vinh
+ * Warehouse GRID 6 x 3 (18 cells), cell id = row*GRID_W + col.
  *
- * MAP (cell ids):
- *   0,1,2 = ROBOT START (parking, each adjacent to 3)
- *   3     = junction J1 (start side of the aisle)
- *   4,5   = NARROW AISLE (single-file, 4 is next to J1, 5 is next to J2)
- *   6     = junction J2 (warehouse side of the aisle)
- *   7,8   = PICK cells (shelf access)
- *   9     = PICKING STATION (capacity 1 = one cell)
- *   10,11 = SHELVES (obstacles, no neighbours)
+ *          c0   c1   c2   c3   c4   c5
+ *   r0:     0    1    #2   #3   P1   T       ids  0  1  2  3  4  5
+ *   r1:     6    7    A8   A9   10   11            6  7  8  9 10 11
+ *   r2:    12   13   #14  #15   P2   17            12 13 14 15 16 17
  *
- *   [0][1][2]--[3]--[4]==[5]--[6]--[7]
- *                              |---[8]
- *                              |---[9] station
+ *   Start cells (parking)  : 0, 6, 12
+ *   Lane / junction J1     : 1, 7, 13   (7 = aisle entrance, west side)
+ *   Narrow aisle           : 8, 9       (shelves above and below, 1 cell wide)
+ *   Junction J2            : 10         (aisle exit, east side)
+ *   Pick cells             : 4 (P1), 16 (P2)
+ *   Picking Station        : 5 (T)
+ *   Shelves (obstacles)    : 2, 3, 14, 15
  *
- * AISLE_FORWARD  = travelling 3 -> 4 -> 5 -> 6
- * AISLE_BACKWARD = travelling 6 -> 5 -> 4 -> 3
+ * AISLE_FORWARD  = travelling east  (7 -> 8 -> 9 -> 10)
+ * AISLE_BACKWARD = travelling west  (10 -> 9 -> 8 -> 7)
+ * Adjacency = 4-neighbours on the grid (up, down, right, left).
  */
 #ifndef ENVIRONMENT_PML
 #define ENVIRONMENT_PML
@@ -31,9 +32,9 @@
 #define NO_CELL 255
 #endif
 
-#define NUM_CELLS 12
-#define MAX_NEIGH 4
-#define ADJ_SIZE  48            /* NUM_CELLS * MAX_NEIGH */
+#define GRID_W    6
+#define GRID_H    3
+#define NUM_CELLS 18            /* GRID_W * GRID_H */
 
 /* cell types */
 #define C_OBSTACLE 0
@@ -44,23 +45,27 @@
 #define C_STATION  5
 
 /* named cells */
-#define CELL_J1      3
-#define CELL_J2      6
-#define CELL_STATION 9
+#define CELL_J1      7          /* west entrance of the aisle */
+#define CELL_J2      10         /* east exit of the aisle     */
+#define CELL_STATION 5
 
 mtype = { AISLE_FREE, AISLE_FORWARD, AISLE_BACKWARD };
 
 /* ---- state owned by the environment ---- */
 byte  cell_type[NUM_CELLS];
-byte  adj[ADJ_SIZE];            /* neighbours of c: adj[c*MAX_NEIGH .. +3], NO_CELL = unused */
-byte  deg[NUM_CELLS];
 byte  cell_owner[NUM_CELLS];    /* robot id or NO_ROBOT */
 mtype aisle_dir   = AISLE_FREE; /* direction currently allowed in the aisle */
 byte  aisle_count = 0;          /* robots currently inside the aisle */
 mtype robot_dir[NUM_ROBOTS];    /* direction of each robot inside the aisle, else AISLE_FREE */
 
-/* ---- queries (pure expressions) ---- */
-#define ADJ(a,b) (adj[(a)*MAX_NEIGH]==(b) || adj[(a)*MAX_NEIGH+1]==(b) || adj[(a)*MAX_NEIGH+2]==(b) || adj[(a)*MAX_NEIGH+3]==(b))
+/* ---- grid geometry (pure expressions) ----
+ * NEXT(c,d): neighbour of cell c in direction d (0=N, 1=S, 2=E, 3=W), NO_CELL if off the grid */
+#define NEXT(c,d) (((d)==0) -> (((c) >= GRID_W) -> ((c)-GRID_W) : NO_CELL) : \
+                  (((d)==1) -> (((c) < NUM_CELLS-GRID_W) -> ((c)+GRID_W) : NO_CELL) : \
+                  (((d)==2) -> ((((c)%GRID_W) < GRID_W-1) -> ((c)+1) : NO_CELL) : \
+                               ((((c)%GRID_W) > 0) -> ((c)-1) : NO_CELL))))
+#define ADJ(a,b) (NEXT(a,0)==(b) || NEXT(a,1)==(b) || NEXT(a,2)==(b) || NEXT(a,3)==(b))
+
 #define WALKABLE(c)  (cell_type[c] != C_OBSTACLE)
 #define IN_AISLE(c)  (cell_type[c] == C_AISLE)
 #define ENTRY_DIR(from) (((from) == CELL_J1) -> AISLE_FORWARD : AISLE_BACKWARD)
@@ -71,33 +76,23 @@ mtype robot_dir[NUM_ROBOTS];    /* direction of each robot inside the aisle, els
 /* guard a robot (or the coordination layer) can use before moving */
 #define MOVE_ALLOWED(from,to) (WALKABLE(to) && ADJ(from,to) && cell_owner[to] == NO_ROBOT && AISLE_OK(from,to))
 
-/* ---- map construction ---- */
-inline add_edge(a, b) {
-  adj[(a)*MAX_NEIGH + deg[a]] = b; deg[a]++;
-  adj[(b)*MAX_NEIGH + deg[b]] = a; deg[b]++
-}
-
-/* k = a local byte of the caller */
+/* ---- map construction (k = a local byte of the caller) ---- */
 inline init_environment(k) {
-  for (k : 0 .. ADJ_SIZE-1)   { adj[k] = NO_CELL }
-  for (k : 0 .. NUM_CELLS-1)  { cell_owner[k] = NO_ROBOT; cell_type[k] = C_FLOOR; deg[k] = 0 }
+  for (k : 0 .. NUM_CELLS-1)  { cell_owner[k] = NO_ROBOT; cell_type[k] = C_FLOOR }
   for (k : 0 .. NUM_ROBOTS-1) { robot_dir[k] = AISLE_FREE }
-  cell_type[0] = C_START;  cell_type[1] = C_START;  cell_type[2] = C_START;
-  cell_type[4] = C_AISLE;  cell_type[5] = C_AISLE;
-  cell_type[7] = C_PICK;   cell_type[8] = C_PICK;
-  cell_type[9] = C_STATION;
-  cell_type[10] = C_OBSTACLE; cell_type[11] = C_OBSTACLE;
-  add_edge(0,3); add_edge(1,3); add_edge(2,3); add_edge(3,4);
-  add_edge(4,5); add_edge(5,6);
-  add_edge(6,7); add_edge(6,8); add_edge(6,9)
+  cell_type[0] = C_START;  cell_type[6] = C_START;  cell_type[12] = C_START;
+  cell_type[8] = C_AISLE;  cell_type[9] = C_AISLE;
+  cell_type[4] = C_PICK;   cell_type[16] = C_PICK;
+  cell_type[5] = C_STATION;
+  cell_type[2] = C_OBSTACLE;  cell_type[3] = C_OBSTACLE;
+  cell_type[14] = C_OBSTACLE; cell_type[15] = C_OBSTACLE
 }
 
-/* sanity checks of the map itself (a, b = local bytes of the caller) */
+/* sanity check of the map: adjacency is symmetric (a, b = local bytes of the caller) */
 inline check_map(a, b) {
   for (a : 0 .. NUM_CELLS-1) {
     for (b : 0 .. NUM_CELLS-1) {
-      assert(ADJ(a,b) == ADJ(b,a));                        /* two-way cells */
-      assert(!ADJ(a,b) || (WALKABLE(a) && WALKABLE(b)))    /* no edge touches a shelf */
+      assert(ADJ(a,b) == ADJ(b,a))
     }
   }
 }
@@ -105,10 +100,10 @@ inline check_map(a, b) {
 /* ---- one robot step; the caller updates its own robot_pos afterwards ---- */
 inline env_move(r, from, to) {
   atomic {
-    assert(WALKABLE(to));
+    assert(WALKABLE(to));                                  /* P03: never enter a shelf */
     assert(ADJ(from, to));
     assert(cell_owner[from] == r);
-    assert(cell_owner[to] == NO_ROBOT);                    /* P03: one robot per cell */
+    assert(cell_owner[to] == NO_ROBOT);                    /* P03: one robot per cell  */
     cell_owner[from] = NO_ROBOT;
     cell_owner[to]   = r;
     if
