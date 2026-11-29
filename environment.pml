@@ -1,4 +1,4 @@
-/* environment.pml  -- Owner: Vinh
+/* environment.pml  
  * Warehouse GRID 6 x 3 (18 cells), cell id = row*GRID_W + col.
  *
  *          c0   c1   c2   c3   c4   c5

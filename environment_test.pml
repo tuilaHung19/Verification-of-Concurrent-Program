@@ -1,4 +1,4 @@
-/* tests/environment_test.pml -- Owner: Vinh
+/* tests/environment_test.pml 
  * 3 robots walk randomly on the map, moving only when MOVE_ALLOWED holds.
  * Checks: map is symmetric, no robot on shelves, 1 robot/cell, station cap 1, aisle direction.
  *
