@@ -1,4 +1,4 @@
-/* tests/task_uniqueness_test.pml 
+/* tests/task_uniqueness_test.pml -- P02 Task Uniqueness
  * 3 robots each send ONE claim for a nondeterministically chosen task (2 tasks).
  * The Task Manager below is a STUB so this file runs alone.
  * TODO (when merged): replace the stub, the channels and the shared variables with
@@ -18,7 +18,7 @@ mtype = { AVAILABLE, ASSIGNED, IN_PROGRESS, COMPLETED };
 
 mtype task_status[NUM_TASKS];
 byte  task_owner[NUM_TASKS];
-byte  robot_task[NUM_ROBOTS];
+byte  robot_task[NUM_ROBOTS] = NO_TASK;   /* initialised at declaration: LTL starts before init runs */
 
 chan claim_request = [NUM_ROBOTS] of { byte, byte };   /* robot_id, task_id */
 chan claim_reply[NUM_ROBOTS] = [1] of { bool };        /* true = ACCEPTED, false = REJECTED */

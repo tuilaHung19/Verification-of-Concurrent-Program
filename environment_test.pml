@@ -9,6 +9,7 @@
 #include "../environment.pml"
 
 byte robot_pos[NUM_ROBOTS];
+bool started = false;           /* set at the end of init; used by the properties */
 
 #include "../properties/environment_properties.pml"
 
@@ -46,6 +47,7 @@ init {
     check_map(a, b);
     robot_pos[0] = 0; robot_pos[1] = 8; robot_pos[2] = 16;
     cell_owner[0] = 0; cell_owner[8] = 1; cell_owner[16] = 2;   /* start cells 0,8,16 */
-    run Walker(0); run Walker(1); run Walker(2)
+    run Walker(0); run Walker(1); run Walker(2);
+    started = true
   }
 }
