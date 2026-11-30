@@ -24,15 +24,7 @@
 #define ENVIRONMENT_PML
 
 /* these three belong to common.pml in the final model */
-#ifndef NUM_ROBOTS
-#define NUM_ROBOTS 3
-#endif
-#ifndef NO_ROBOT
-#define NO_ROBOT 255
-#endif
-#ifndef NO_CELL
-#define NO_CELL 255
-#endif
+//removed
 
 #define GRID_W    8
 #define GRID_H    4
@@ -59,14 +51,18 @@
                                ((((c)%GRID_W) > 0) -> ((c)-1) : NO_CELL))))
 #define ADJ(a,b) (NEXT(a,0)==(b) || NEXT(a,1)==(b) || NEXT(a,2)==(b) || NEXT(a,3)==(b))
 
+// Forward = from left to right
 #define WALKABLE(c)  (cell_type[c] != C_OBSTACLE)
 #define IN_AISLE(c)  (cell_type[c] == C_AISLE)
 #define ENTRY_DIR(from) (((from) == CELL_J1) -> AISLE_FORWARD : AISLE_BACKWARD)
 
 /* entering the aisle is only allowed if it is empty or already used in the same direction */
+// moving from outside to the aisle entrance, aisle empty and aisle direction is the same 
 #define AISLE_OK(from,to) (!(IN_AISLE(to) && !IN_AISLE(from)) || aisle_dir == AISLE_FREE || aisle_dir == ENTRY_DIR(from))
 
 /* guard a robot (or the coordination layer) can use before moving */
+// guard - must be allowed to enter the aisle if the next cell from current cell is:
+// walkable, adjacent, no robot in the next cell and the aisle must satisfy 
 #define MOVE_ALLOWED(from,to) (WALKABLE(to) && ADJ(from,to) && cell_owner[to] == NO_ROBOT && AISLE_OK(from,to))
 
 /* ---- map construction (k = a local byte of the caller) ---- */
@@ -102,6 +98,7 @@ inline env_move(r, from, to) {
     assert(cell_owner[to] == NO_ROBOT);                    /* P03: one robot per cell  */
     cell_owner[from] = NO_ROBOT;
     cell_owner[to]   = r;
+    // logic every time we enter a cell at the end of an aisle
     if
     :: IN_AISLE(to) && !IN_AISLE(from) ->                  /* entering the aisle */
          assert(aisle_dir == AISLE_FREE || aisle_dir == ENTRY_DIR(from));   /* P03: no opposing use */

@@ -16,6 +16,7 @@ proctype TrafficCoordinator()
 end_tc:
     do
     :: atomic {
+        // FALLBACK = robots cannot resolve their conflicts 
         (turn_phase == PHASE_FALLBACK) ->
 
         /* 1. Detect robots that have been blocked for K turns. */
@@ -35,6 +36,7 @@ end_tc:
                 target_cell = pending_next[i];
                 conflict_detected = false;
 
+                // scan other robots
                 for (j : 0 .. NUM_ROBOTS-1) {
                     if
                     :: (i != j) ->

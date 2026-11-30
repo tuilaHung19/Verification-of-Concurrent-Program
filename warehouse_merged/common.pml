@@ -117,7 +117,7 @@ byte cell_type[NUM_CELLS];
 byte cell_owner[NUM_CELLS];
 // direction of the aisle
 mtype aisle_dir = AISLE_FREE;
-//
+// the number of robot inside an aisle
 byte aisle_count = 0;
 // aisle direction array
 mtype robot_dir[NUM_ROBOTS];
