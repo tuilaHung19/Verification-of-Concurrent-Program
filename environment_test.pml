@@ -44,8 +44,8 @@ init {
   atomic {
     init_environment(a);
     check_map(a, b);
-    robot_pos[0] = 0; robot_pos[1] = 6; robot_pos[2] = 12;
-    cell_owner[0] = 0; cell_owner[6] = 1; cell_owner[12] = 2;   /* start cells 0,6,12 */
+    robot_pos[0] = 0; robot_pos[1] = 8; robot_pos[2] = 16;
+    cell_owner[0] = 0; cell_owner[8] = 1; cell_owner[16] = 2;   /* start cells 0,8,16 */
     run Walker(0); run Walker(1); run Walker(2)
   }
 }

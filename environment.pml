@@ -1,21 +1,23 @@
 /* environment.pml  
- * Warehouse GRID 6 x 3 (18 cells), cell id = row*GRID_W + col.
+ * Warehouse GRID 8 x 4 (32 cells), cell id = row*GRID_W + col.
  *
- *          c0   c1   c2   c3   c4   c5
- *   r0:     0    1    #2   #3   P1   T       ids  0  1  2  3  4  5
- *   r1:     6    7    A8   A9   10   11            6  7  8  9 10 11
- *   r2:    12   13   #14  #15   P2   17            12 13 14 15 16 17
+ *          c0   c1   c2   c3   c4   c5   c6   c7
+ *   r0:     0    1   #2   #3    4   P5   #6   #7
+ *   r1:     8    9  A10  A11   12   13   14  T15
+ *   r2:    16   17  #18  #19   20   21   22   23
+ *   r3:    24   25  #26  #27   28  P29  #30  #31
  *
- *   Start cells (parking)  : 0, 6, 12
- *   Lane / junction J1     : 1, 7, 13   (7 = aisle entrance, west side)
- *   Narrow aisle           : 8, 9       (shelves above and below, 1 cell wide)
- *   Junction J2            : 10         (aisle exit, east side)
- *   Pick cells             : 4 (P1), 16 (P2)
- *   Picking Station        : 5 (T)
- *   Shelves (obstacles)    : 2, 3, 14, 15
+ *   Start cells (parking)  : 0, 8, 16
+ *   Lane / junction J1     : 1, 9, 17, 25   (9 = aisle entrance, west side)
+ *   Narrow aisle           : 10, 11         (shelves above and below, 1 cell wide)
+ *   Junction J2            : 12             (aisle exit, east side)
+ *   Pick cells             : 5 (P1), 29 (P2)
+ *   Picking Station        : 15 (T)
+ *   Shelves (obstacles)    : 2, 3, 6, 7, 18, 19, 26, 27, 30, 31
+ *   The wall at columns 2-3 has no gap except the aisle (no bypass).
  *
- * AISLE_FORWARD  = travelling east  (7 -> 8 -> 9 -> 10)
- * AISLE_BACKWARD = travelling west  (10 -> 9 -> 8 -> 7)
+ * AISLE_FORWARD  = travelling east  (9 -> 10 -> 11 -> 12)
+ * AISLE_BACKWARD = travelling west  (12 -> 11 -> 10 -> 9)
  * Adjacency = 4-neighbours on the grid (up, down, right, left).
  */
 #ifndef ENVIRONMENT_PML
@@ -32,9 +34,9 @@
 #define NO_CELL 255
 #endif
 
-#define GRID_W    6
-#define GRID_H    3
-#define NUM_CELLS 18            /* GRID_W * GRID_H */
+#define GRID_W    8
+#define GRID_H    4
+#define NUM_CELLS 32            /* GRID_W * GRID_H */
 
 /* cell types */
 #define C_OBSTACLE 0
@@ -45,9 +47,9 @@
 #define C_STATION  5
 
 /* named cells */
-#define CELL_J1      7          /* west entrance of the aisle */
-#define CELL_J2      10         /* east exit of the aisle     */
-#define CELL_STATION 5
+#define CELL_J1      9          /* west entrance of the aisle */
+#define CELL_J2      12         /* east exit of the aisle     */
+#define CELL_STATION 15
 
 mtype = { AISLE_FREE, AISLE_FORWARD, AISLE_BACKWARD };
 
@@ -80,12 +82,15 @@ mtype robot_dir[NUM_ROBOTS];    /* direction of each robot inside the aisle, els
 inline init_environment(k) {
   for (k : 0 .. NUM_CELLS-1)  { cell_owner[k] = NO_ROBOT; cell_type[k] = C_FLOOR }
   for (k : 0 .. NUM_ROBOTS-1) { robot_dir[k] = AISLE_FREE }
-  cell_type[0] = C_START;  cell_type[6] = C_START;  cell_type[12] = C_START;
-  cell_type[8] = C_AISLE;  cell_type[9] = C_AISLE;
-  cell_type[4] = C_PICK;   cell_type[16] = C_PICK;
-  cell_type[5] = C_STATION;
+  cell_type[0] = C_START;  cell_type[8] = C_START;  cell_type[16] = C_START;
+  cell_type[10] = C_AISLE; cell_type[11] = C_AISLE;
+  cell_type[5] = C_PICK;   cell_type[29] = C_PICK;
+  cell_type[15] = C_STATION;
   cell_type[2] = C_OBSTACLE;  cell_type[3] = C_OBSTACLE;
-  cell_type[14] = C_OBSTACLE; cell_type[15] = C_OBSTACLE
+  cell_type[6] = C_OBSTACLE;  cell_type[7] = C_OBSTACLE;
+  cell_type[18] = C_OBSTACLE; cell_type[19] = C_OBSTACLE;
+  cell_type[26] = C_OBSTACLE; cell_type[27] = C_OBSTACLE;
+  cell_type[30] = C_OBSTACLE; cell_type[31] = C_OBSTACLE
 }
 
 /* sanity check of the map: adjacency is symmetric (a, b = local bytes of the caller) */
