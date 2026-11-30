@@ -8,6 +8,12 @@
 #ifndef ROBOT_PML
 #define ROBOT_PML
 
+#define HAS_ANY_STALL ( \
+    (IS_ACTIVE_MOVING(0) && wait_count[0] >= STALL_THRESHOLD) || \
+    (IS_ACTIVE_MOVING(1) && wait_count[1] >= STALL_THRESHOLD) || \
+    (IS_ACTIVE_MOVING(2) && wait_count[2] >= STALL_THRESHOLD) \
+)
+
 /* Shared barrier counter for synchronous turn-based execution across NUM_ROBOTS */
 // important
 byte turn_ready_count = 0;
@@ -230,6 +236,24 @@ inline sync_phase(curr_p, next_p) {
     };
     // guard expression - blocking wait
     (turn_phase != curr_p)
+
+// ignore fallback phase
+inline sync_negotiate() {
+    atomic {
+        (turn_phase == PHASE_NEGOTIATE);
+        turn_ready_count++;
+        if
+        :: (turn_ready_count == NUM_ROBOTS) ->
+            turn_ready_count = 0;
+            if
+            :: HAS_ANY_STALL -> turn_phase = PHASE_FALLBACK
+            :: else          -> turn_phase = PHASE_COMMIT
+            fi
+        :: else -> skip
+        fi
+    };
+    (turn_phase != PHASE_NEGOTIATE)
+}
 }
 
 /*
@@ -387,7 +411,7 @@ end_robot:
             }
         fi;
 
-        sync_phase(PHASE_NEGOTIATE, PHASE_FALLBACK);
+        sync_negotiate();
 
         /* ================================================================
          * PHASE 3: PHASE_FALLBACK
