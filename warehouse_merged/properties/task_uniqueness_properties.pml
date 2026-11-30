@@ -4,6 +4,7 @@
  * Task Manager increments assignment_count only for an accepted claim.
  */
 
+//task uniqueness
 ltl p02_task01_unique {
     [] (assignment_count[TASK_01] <= 1)
 }

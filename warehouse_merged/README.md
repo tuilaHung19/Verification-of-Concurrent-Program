@@ -1,5 +1,7 @@
 # Warehouse Robot Coordination – merged PROMELA model
 
+*This readme.md is no longer correct, given that updates have been made*
+
 This folder combines the supplied modules from `MODEL.rar`:
 
 - Hung: Task Manager, task request protocol, P05/P07 task lifecycle properties, Task Manager test
