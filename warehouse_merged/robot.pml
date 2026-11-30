@@ -287,7 +287,7 @@ end_robot:
                     :: (!task_claimed &&
                         task_status[cand_tid] == AVAILABLE &&
                         task_owner[cand_tid] == NO_ROBOT) ->
-                        tm_reply[rid] = REPLY_NONE;
+                        tm_reply[rid] = REPLY_NONE; // default state, robot setting the REPLY_NONE as ack
                         tm_request!EV_CLAIM, rid, cand_tid;
                         my_task = cand_tid;
                         task_claimed = true;
@@ -302,16 +302,16 @@ end_robot:
         // if robot successfully claims the task
         if
         :: (robot_state[rid] == IDLE && task_claimed) ->
-            (tm_reply[rid] != REPLY_NONE);
+            (tm_reply[rid] != REPLY_NONE); // wait for a signal from task manager (only task manager can produce REPLY_OK, REPLY_REJECTED)
             atomic {
-                // set values to start task
+                // set values to start task, only after the tm_reply is set ok by task manager
                 if
                 :: (tm_reply[rid] == REPLY_OK) ->
                     goal_cell = task_shelf_cell[my_task];
                     robot_state[rid] = MOVE_TO_SHELF;
                     need_plan = true;
                     wait_count[rid] = 0;
-
+                    // set back after receiving, as ack
                     tm_reply[rid] = REPLY_NONE;
                     tm_request!EV_START, rid, my_task
                 :: else ->

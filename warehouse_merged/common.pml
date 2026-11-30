@@ -45,23 +45,23 @@
 /* One unified mtype declaration for all components. */
 mtype = {
     /* Robot lifecycle */
-    IDLE,
-    MOVE_TO_SHELF,
-    PICKING,
-    MOVE_TO_STATION,
-    DELIVERING,
-    RETURNING_TO_START,
+    IDLE, // at robot start
+    MOVE_TO_SHELF, // going to pick cell
+    PICKING, // at pick cell
+    MOVE_TO_STATION, // going to picking station
+    DELIVERING, // at picking station
+    RETURNING_TO_START, // going back to robot start
 
     /* Task lifecycle */
-    AVAILABLE,
-    ASSIGNED,
-    IN_PROGRESS,
-    COMPLETED,
+    AVAILABLE, // can be claimed
+    ASSIGNED, // claimed by robot
+    IN_PROGRESS, // being done by robot
+    COMPLETED, // done by robot
 
     /* Task Manager events */
-    EV_CLAIM,
-    EV_START,
-    EV_COMPLETE,
+    EV_CLAIM, // robot signal - to claim task - task goes from available to assigned
+    EV_START, // robot signal - to start task - task goes from assigned to in progress
+    EV_COMPLETE, // robot signal - to say task is done - task goes from in progress to completed
 
     /* Task Manager replies */
     REPLY_NONE,
