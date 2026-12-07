@@ -1,0 +1,55 @@
+pan: ltl formula p04_tc_intervention_r0
+Depth=    5517 States=    1e+06 Transitions= 2.15e+06 Memory=   370.157	t=     1.99 R=   5e+05
+Depth=    5517 States=    2e+06 Transitions= 4.37e+06 Memory=   591.446	t=     4.09 R=   5e+05
+Depth=    5517 States=    3e+06 Transitions= 6.36e+06 Memory=   873.868	t=     6.09 R=   5e+05
+
+(Spin Version 6.5.1 -- 31 July 2020)
+	+ Partial Order Reduction
+
+Full statespace search for:
+	never claim         	+ (p04_tc_intervention_r0)
+	assertion violations	+ (if within scope of claim)
+	acceptance   cycles 	+ (fairness enabled)
+	invalid end states	- (disabled by never claim)
+
+State-vector 304 byte, depth reached 5517, errors: 0
+  2956106 states, stored (3.46938e+06 visited)
+  3806412 states, matched
+  7275788 transitions (= visited+matched)
+  1554552 atomic steps
+hash conflicts:    210589 (resolved)
+
+Stats on memory usage (in Megabytes):
+  913.409	equivalent memory usage for states (stored*(State-vector + overhead))
+  880.797	actual memory usage for states (compression: 96.43%)
+         	state-vector as stored = 292 byte + 20 byte overhead
+  128.000	memory used for hash table (-w24)
+    5.341	memory used for DFS stack (-m100000)
+ 1013.614	total actual memory usage
+
+
+unreached in proctype TaskManager
+	task_manager.pml:49, state 20, "tm_reply[rid] = REPLY_REJECTED"
+	task_manager.pml:66, state 31, "tm_reply[rid] = REPLY_REJECTED"
+	task_manager.pml:70, state 36, "assert(0)"
+	task_manager.pml:72, state 40, "assert(0)"
+	task_manager.pml:75, state 46, "-end-"
+	(5 of 46 states)
+unreached in proctype TrafficCoordinator
+	traffic_coordinator.pml:84, state 125, "robot_next[candidate] = robot_pos[candidate]"
+	traffic_coordinator.pml:85, state 126, "transit_owner = 255"
+	traffic_coordinator.pml:87, state 130, "(1)"
+	traffic_coordinator.pml:98, state 199, "robot_next[i] = pending_next[i]"
+	traffic_coordinator.pml:110, state 220, "-end-"
+	(5 of 220 states)
+unreached in proctype Robot
+	main.pml:276, state 492, "-end-"
+	(1 of 492 states)
+unreached in init
+	(0 of 77 states)
+unreached in claim p04_tc_intervention_r0
+	_spin_nvr.tmp:46, state 13, "-end-"
+	(1 of 13 states)
+
+pan: elapsed time 7.01 seconds
+pan: rate 495130.01 states/second

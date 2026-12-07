@@ -1,0 +1,33 @@
+pan: ltl formula p06_starvation_free_r0
+pan:1: acceptance cycle (at depth 5221)
+pan: wrote main.pml.trail
+
+(Spin Version 6.5.1 -- 31 July 2020)
+Warning: Search not completed
+	+ Partial Order Reduction
+
+Full statespace search for:
+	never claim         	+ (p06_starvation_free_r0)
+	assertion violations	+ (if within scope of claim)
+	acceptance   cycles 	+ (fairness enabled)
+	invalid end states	- (disabled by never claim)
+
+State-vector 304 byte, depth reached 7709, errors: 1
+   118199 states, stored (118970 visited)
+   103003 states, matched
+   221973 transitions (= visited+matched)
+    48478 atomic steps
+hash conflicts:       266 (resolved)
+
+Stats on memory usage (in Megabytes):
+   36.522	equivalent memory usage for states (stored*(State-vector + overhead))
+   35.341	actual memory usage for states (compression: 96.76%)
+         	state-vector as stored = 294 byte + 20 byte overhead
+  128.000	memory used for hash table (-w24)
+    5.341	memory used for DFS stack (-m100000)
+  168.692	total actual memory usage
+
+
+
+pan: elapsed time 0.291 seconds
+pan: rate 408831.62 states/second

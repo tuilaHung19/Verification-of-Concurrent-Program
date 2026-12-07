@@ -1,0 +1,38 @@
+pan: ltl formula p05_task01
+Depth=    2989 States=    1e+06 Transitions= 2.72e+06 Memory=   158.536	t=      2.1 R=   5e+05
+Depth=    2989 States=    2e+06 Transitions= 5.51e+06 Memory=   183.243	t=      4.2 R=   5e+05
+Depth=    5517 States=    3e+06 Transitions= 8.41e+06 Memory=   279.142	t=     6.57 R=   5e+05
+Depth=    5517 States=    4e+06 Transitions= 1.12e+07 Memory=   303.458	t=     8.64 R=   5e+05
+Depth=    5517 States=    5e+06 Transitions= 1.41e+07 Memory=   370.938	t=       11 R=   5e+05
+pan:1: acceptance cycle (at depth 5364)
+pan: wrote main.pml.trail
+
+(Spin Version 6.5.1 -- 31 July 2020)
+Warning: Search not completed
+	+ Partial Order Reduction
+
+Full statespace search for:
+	never claim         	+ (p05_task01)
+	assertion violations	+ (if within scope of claim)
+	acceptance   cycles 	+ (fairness enabled)
+	invalid end states	- (disabled by never claim)
+
+State-vector 304 byte, depth reached 7555, errors: 1
+   916764 states, stored (5.44639e+06 visited)
+ 10018699 states, matched
+ 15465091 transitions (= visited+matched)
+  3762063 atomic steps
+hash conflicts:    177182 (resolved)
+
+Stats on memory usage (in Megabytes):
+  283.271	equivalent memory usage for states (stored*(State-vector + overhead))
+  273.282	actual memory usage for states (compression: 96.47%)
+         	state-vector as stored = 293 byte + 20 byte overhead
+  128.000	memory used for hash table (-w24)
+    5.341	memory used for DFS stack (-m100000)
+  406.485	total actual memory usage
+
+
+
+pan: elapsed time 12.1 seconds
+pan: rate 448668.92 states/second

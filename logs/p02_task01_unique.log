@@ -1,0 +1,54 @@
+pan: ltl formula p02_task01_unique
+Depth=    5517 States=    1e+06 Transitions= 1.93e+06 Memory=   431.290	t=     2.01 R=   5e+05
+Depth=    5517 States=    2e+06 Transitions= 3.84e+06 Memory=   728.946	t=     3.92 R=   5e+05
+
+(Spin Version 6.5.1 -- 31 July 2020)
+	+ Partial Order Reduction
+
+Full statespace search for:
+	never claim         	+ (p02_task01_unique)
+	assertion violations	+ (if within scope of claim)
+	acceptance   cycles 	+ (fairness disabled)
+	invalid end states	- (disabled by never claim)
+
+State-vector 304 byte, depth reached 5517, errors: 0
+  2890366 states, stored
+  2683092 states, matched
+  5573458 transitions (= stored+matched)
+  1204492 atomic steps
+hash conflicts:    140114 (resolved)
+
+Stats on memory usage (in Megabytes):
+  893.096	equivalent memory usage for states (stored*(State-vector + overhead))
+  861.254	actual memory usage for states (compression: 96.43%)
+         	state-vector as stored = 292 byte + 20 byte overhead
+  128.000	memory used for hash table (-w24)
+    5.341	memory used for DFS stack (-m100000)
+  994.083	total actual memory usage
+
+
+unreached in proctype TaskManager
+	task_manager.pml:49, state 20, "tm_reply[rid] = REPLY_REJECTED"
+	task_manager.pml:66, state 31, "tm_reply[rid] = REPLY_REJECTED"
+	task_manager.pml:70, state 36, "assert(0)"
+	task_manager.pml:72, state 40, "assert(0)"
+	task_manager.pml:75, state 46, "-end-"
+	(5 of 46 states)
+unreached in proctype TrafficCoordinator
+	traffic_coordinator.pml:84, state 125, "robot_next[candidate] = robot_pos[candidate]"
+	traffic_coordinator.pml:85, state 126, "transit_owner = 255"
+	traffic_coordinator.pml:87, state 130, "(1)"
+	traffic_coordinator.pml:98, state 199, "robot_next[i] = pending_next[i]"
+	traffic_coordinator.pml:110, state 220, "-end-"
+	(5 of 220 states)
+unreached in proctype Robot
+	main.pml:276, state 492, "-end-"
+	(1 of 492 states)
+unreached in init
+	(0 of 77 states)
+unreached in claim p02_task01_unique
+	_spin_nvr.tmp:17, state 10, "-end-"
+	(1 of 10 states)
+
+pan: elapsed time 5.65 seconds
+pan: rate 511659.76 states/second
