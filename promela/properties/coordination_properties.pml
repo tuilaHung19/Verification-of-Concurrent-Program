@@ -25,17 +25,19 @@
 /*
 * P06 - Starvation Freedom (Liveness - Linear Temporal Logic):
 * If a robot has valid pending_next request, it will not be stuck forever:
-* at last, the proposal will be accepted (robot_next achieve that cell or the robot reach that cell)
+ * at last, the proposal will be accepted (robot_next achieve that cell or the robot reach that cell)
+ * In the integrated Robot model, pending_next is cleared atomically after a successful
+ * move, so clearing the request is also an observable completion condition.
 */
 
 ltl p06_starvation_free_r0 {
-    [] ( (pending_next[0] != NO_CELL) -> <> (robot_pos[0] == pending_next[0]) )
+    [] ( (pending_next[0] != NO_CELL) -> <> ((robot_pos[0] == pending_next[0]) || (pending_next[0] == NO_CELL)) )
 }
 
 ltl p06_starvation_free_r1 {
-    [] ( (pending_next[1] != NO_CELL) -> <> (robot_pos[1] == pending_next[1]) )
+    [] ( (pending_next[1] != NO_CELL) -> <> ((robot_pos[1] == pending_next[1]) || (pending_next[1] == NO_CELL)) )
 }
 
 ltl p06_starvation_free_r2 {
-    [] ( (pending_next[2] != NO_CELL) -> <> (robot_pos[2] == pending_next[2]) )
+    [] ( (pending_next[2] != NO_CELL) -> <> ((robot_pos[2] == pending_next[2]) || (pending_next[2] == NO_CELL)) )
 }

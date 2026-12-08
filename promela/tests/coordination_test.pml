@@ -26,11 +26,84 @@ inline init_test_map() {
     ADJ(1,2) = true; ADJ(2,1) = true;
 }
 
-// Process create time unit and simulation robot controler
-active proctype TestDriver() {
+// Process create time unit and simulation robot controller
+proctype TestDriver() {
     byte turn = 0;
 
-    // Initialize initial state 
+    // Loop to simulate 7 turns:
+    // Turns 0..3: Cell 1 is occupied by Robot 1 (Robot 0 stalls >= STALL_THRESHOLD at Turn 3 while Cell 1 is still occupied)
+    // Turn 4+: Robot 1 moves to Cell 2, TC grants Cell 1 to stalled Robot 0
+    do 
+    :: (turn < 7) ->
+        // 1. Report phase 
+        (turn_phase == PHASE_REPORT) ->
+        if
+        :: (robot_pos[0] == pending_next[0]) -> pending_next[0] = NO_CELL;
+        :: else -> skip;
+        fi;
+        if
+        :: (robot_pos[1] == pending_next[1]) -> pending_next[1] = NO_CELL;
+        :: else -> skip;
+        fi;
+        turn_phase = PHASE_NEGOTIATE;
+
+        // 2. Negotiate phase 
+        (turn_phase == PHASE_NEGOTIATE) ->
+        if
+        :: (turn < 4) ->
+            // In first 4 turns, Cell 1 is occupied by Robot 1, Robot 0 needs to wait 
+            robot_next[0] = robot_pos[0];
+            robot_next[1] = robot_pos[1];
+        :: else ->
+            // After 4 turns, Robot 1 will leave the cell 1 and move to cell 2
+            pending_next[1] = 2;
+            robot_next[1] = 2;
+            robot_next[0] = robot_pos[0];
+        fi;
+        turn_phase = PHASE_FALLBACK;
+
+        // 3. Fallback phase 
+        // TrafficCoordinator will automatically wake up at this phase to check and arbitrate 
+        (turn_phase == PHASE_COMMIT);
+
+        // 4. Commit phase 
+        // Check safety properties P04 at this phase
+        assert(p04_stall_detected_all);
+        assert(p04_no_false_stall_all);
+
+        // Update the position for Robot 0
+        if 
+        :: (robot_next[0] != robot_pos[0]) ->
+            cell_owner[robot_pos[0]] = NO_ROBOT;
+            robot_pos[0] = robot_next[0];
+            cell_owner[robot_pos[0]] = 0;
+            wait_count[0] = 0;
+        :: else ->
+            wait_count[0] = wait_count[0] + 1;
+        fi;
+
+        // Update the position for Robot 1
+        if
+        :: (robot_next[1] != robot_pos[1]) ->
+            cell_owner[robot_pos[1]] = NO_ROBOT;
+            robot_pos[1] = robot_next[1];
+            cell_owner[robot_pos[1]] = 1;
+            wait_count[1] = 0;
+        :: else ->
+            skip;
+        fi;
+
+        turn = turn + 1;
+        turn_phase = PHASE_REPORT;
+    :: else ->
+        break;
+    od;
+
+    assert(robot_pos[0] == 1 && robot_pos[1] == 2);
+}
+
+// Initialize state and launch concurrent processes
+init {
     atomic {
         init_test_map();
 
@@ -58,85 +131,8 @@ active proctype TestDriver() {
         wait_count[2] = 0;
 
         turn_phase = PHASE_REPORT;
-    }
 
-    // Loop to simulate turns by turns
-    do 
-    :: (turn < 6) ->
-        // 1. Report phase 
-        atomic {
-            (turn_phase == PHASE_REPORT) ->
-            if
-            :: (robot_pos[0] == pending_next[0]) -> pending_next[0] = NO_CELL;
-            :: else -> skip;
-            fi;
-            if
-            :: (robot_pos[1] == pending_next[1]) -> pending_next[1] = NO_CELL;
-            :: else -> skip;
-            fi;
-            turn_phase = PHASE_NEGOTIATE;
-        }
-
-        // 2. Negotiate phase 
-        atomic {
-            (turn_phase == PHASE_NEGOTIATE) ->
-            if
-            :: (turn < 3) ->
-                // In first 3 turns, Cell 1 is occupied by Robot 1, Robot 0 needs to wait 
-                robot_next[0] = robot_pos[0];
-                robot_next[1] = robot_pos[1];
-            :: else ->
-                // After 3 turns, Robot 1 will leave the cell 1 and move to cell 2
-                pending_next[1] = 2;
-                robot_next[1] = 2;
-                robot_next[0] = robot_pos[0];
-            fi;
-            turn_phase = PHASE_FALLBACK;
-        }
-
-        // 3. Fallback phase 
-        // TrafficCoordinator will automatically wake up at this phase to check and arbitrate 
-        (turn_phase == PHASE_COMMIT);
-
-        // 4. Commit phase 
-        atomic {
-            // Check security properties P04 at this phase
-            assert(p04_stall_detected_all);
-            assert(p04_no_false_stall_all);
-
-            // Update the position for Robot 0
-            if 
-            :: (robot_next[0] != robot_pos[0]) ->
-                cell_owner[robot_pos[0]] = NO_ROBOT;
-                robot_pos[0] = robot_next[0];
-                cell_owner[robot_pos[0]] = 0;
-                wait_count[0] = 0;
-            :: else ->
-                wait_count[0] = wait_count[0] + 1;
-            fi;
-
-            // Update the position for Robot 1
-            if
-            :: (robot_next[1] != robot_pos[1]) ->
-                cell_owner[robot_pos[1]] = NO_ROBOT;
-                robot_pos[1] = robot_next[1];
-                cell_owner[robot_pos[1]] = 1;
-                wait_count[1] = 0;
-            :: else ->
-                skip;
-            fi;
-
-            turn = turn + 1;
-            turn_phase = PHASE_REPORT;
-        }
-    :: else ->
-        break;
-    od;
-}
-
-// Initialize TrafficCoordinator
-init {
-    atomic {
         run TrafficCoordinator();
+        run TestDriver();
     }
 }
