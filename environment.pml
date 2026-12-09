@@ -225,14 +225,14 @@ inline env_move(rid, from_cell, to_cell) {
         :: else -> skip
         fi;
 
-        robot_pos[rid] = to_cell;
-
         /* Release only after the Robot has physically left the network. */
         if
         :: (IN_TRANSIT_ZONE(from_cell) && !IN_TRANSIT_ZONE(to_cell)) ->
             transit_owner = NO_ROBOT
         :: else -> skip
         fi
+
+        robot_pos[rid] = to_cell;
     }
 }
 
