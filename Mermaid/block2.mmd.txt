@@ -1,0 +1,41 @@
+flowchart TD
+    START(["From previous block"]) --> I
+    I["Iterate i = 0 to NUM_ROBOTS-1"] --> J
+    J{"stall_triggered[i]\n&& robot_next[i] == robot_pos[i]?"}
+    J -- "No" --> SKIP1["skip"] --> NEXT["i++"]
+    J -- "Yes" --> K["target_cell = pending_next[i]\nconflict_detected = false"]
+    K --> L["Iterate j != i\n to find conflict at target_cell"]
+    L --> M{"j want to get in target_cell?"}
+    M -- "Yes" --> N{"HAS_HIGHER_PRIORITY(j, i)?\n1. wait_count j > i\n2. rem_dist j < i\n3. id j < i"}
+    N -- "j has higher priority" --> O["conflict_detected = true"]
+    N -- "i has higher priority" --> P["skip"]
+    M -- "No" --> Q{"j is at\n target_cell?"}
+    Q -- "Yes - as an obstacle" --> R["conflict_detected = true"]
+    Q -- "No" --> S["skip"]
+    O --> L2["next j"]
+    P --> L2
+    R --> L2
+    S --> L2
+    L2 -- "next j" --> L
+    L2 -- "no more j else" --> T
+    T{"conflict_detected == false?"}
+    T -- "Still conflicted" --> SKIP2["skip - i continues waiting"] --> NEXT
+    T -- "No opponents" --> U{"target_cell is NARROW_AISLE?"}
+    U -- "Yes & same direction" --> V["robot_next[i] = target_cell\nTC is granted!"]
+    U -- "Normal cell" --> V
+    U -- "Opposite direction" --> W["skip - Continue waiting"] --> NEXT
+    V --> NEXT
+    NEXT -- "i < NUM_ROBOTS" --> J
+    NEXT -- "i = NUM_ROBOTS" --> END
+    END["turn_phase = PHASE_COMMIT\nRobots update position"] --> LOOP(["Back to wait PHASE_FALLBACK"])
+
+    style START fill:#1a56db,color:#fff,stroke:#1a56db
+    style END fill:#0e9f6e,color:#fff,stroke:#0e9f6e
+    style LOOP fill:#0e9f6e,color:#fff,stroke:#0e9f6e
+    style V fill:#74c476,stroke:#059669
+    style W fill:#de0a26,stroke:#dc2626
+    style O fill:#1a56db,stroke:#dc2626
+    style R fill:#1a56db,stroke:#dc2626
+    style N fill:#1a56db,stroke:#7c3aed
+    style T fill:#1a56db,stroke:#d97706
+    style J fill:#1a56db,stroke:#d97706

@@ -1,0 +1,24 @@
+flowchart TD
+    A(["TrafficCoordinator() \n Start the loop"]) --> B
+    B["Given:\nturn_phase == PHASE_FALLBACK"] --> B
+    B --> C
+
+    C["Iterate i = 0 to NUM_ROBOTS-1"] --> D
+
+    D{"IS_ACTIVE_MOVING and\nwait_count >= STALL_THRESHOLD?"}
+
+    D -- "MOVE_TO_SHELF /\nMOVE_TO_STATION /\nRETURNING_TO_START\n AND\n wait_count >= 3 turns" --> E["stall_triggered = true"]
+    D -- "IDLE / PICKING /\nDELIVERING \nOR\n not exceed 3 turns" --> F["stall_triggered = false"]
+
+    E --> G["i++"]
+    F --> G
+    G -- "i < NUM_ROBOTS" --> D
+    G -- "i = NUM_ROBOTS" --> H
+
+    H(["Move to next step \n Arbitration"])
+
+    style A fill:#1a56db,color:#fff,stroke:#1a56db
+    style H fill:#0e9f6e,color:#fff,stroke:#0e9f6e
+    style E fill:#74c476,stroke:#000000
+    style F fill:#de0a26,stroke:#000000
+    style D fill:#1a56db,stroke:#1a56db
